@@ -23,6 +23,7 @@ import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * A plugin's scheduler: one pool, one supervisor and one way back to the game, for everything
@@ -115,11 +116,11 @@ class Scheduler(
         times: Int = Int.MAX_VALUE,
         block: suspend (iteration: Int) -> Unit,
     ): Long = launch {
-        if (initialDelay > Duration.ZERO) delay(initialDelay.inWholeMilliseconds)
+        if (initialDelay > Duration.ZERO) delay(initialDelay.inWholeMilliseconds.milliseconds)
         var iteration = 0
         while (isActive && iteration < times) {
             block(iteration++)
-            if (iteration < times) delay(interval.inWholeMilliseconds)
+            if (iteration < times) delay(interval.inWholeMilliseconds.milliseconds)
         }
     }
 
@@ -170,8 +171,8 @@ class Scheduler(
         return suspendCancellableCoroutine { continuation ->
             threading.owned(
                 owner,
-                Runnable { continuation.complete(block) },
-                Runnable { if (continuation.isActive) continuation.resumeWithException(OwnerRetiredException(owner)) },
+                { continuation.complete(block) },
+                { if (continuation.isActive) continuation.resumeWithException(OwnerRetiredException(owner)) },
             )
         }
     }
@@ -244,7 +245,7 @@ class TaskContext internal constructor(private val scheduler: Scheduler) {
     /** Onto the thread that owns [owner], and back. */
     suspend fun <T> sync(owner: Any, block: () -> T): T = scheduler.sync(owner, block)
 
-    suspend fun delay(duration: Duration) = kotlinx.coroutines.delay(duration.inWholeMilliseconds)
+    suspend fun delay(duration: Duration) = kotlinx.coroutines.delay(duration.inWholeMilliseconds.milliseconds)
 }
 
 /** A dispatcher over a [Threading] hop: no dispatch when the target thread is the current one. */
