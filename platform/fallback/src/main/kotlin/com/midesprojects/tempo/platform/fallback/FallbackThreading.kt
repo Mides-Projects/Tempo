@@ -3,9 +3,9 @@ package com.midesprojects.tempo.platform.fallback
 import com.midesprojects.tempo.Threading
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
-import java.util.concurrent.ThreadFactory
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * [Threading] with no platform behind it: a single dedicated thread stands in for the game thread,
@@ -23,18 +23,32 @@ import java.util.concurrent.atomic.AtomicBoolean
  * whoever created it does. Safe to call from any thread; submissions after [close] are dropped
  * silently rather than thrown, matching a scheduler that is being torn down.
  *
- * @param name goes into the thread names, `<name>-game` and `<name>-async`.
+ * @param name goes into the thread names, `<name>-game` and `<name>-async-<n>`.
  */
 class FallbackThreading(name: String = "tempo") : Threading, AutoCloseable {
 
-    private val gameThreadName = "$name-game"
+    /**
+     * The game thread itself, compared by identity: the name used to be the test, and a thread renamed
+     * by kotlinx' debug mode (`<name>-game @coroutine#3`) stopped counting as the game thread while it
+     * was one, while any other thread given the same name counted as it.
+     */
+    @Volatile
+    private var gameThread: Thread? = null
 
-    private val game = Executors.newSingleThreadExecutor(named(gameThreadName))
-    private val pool = Executors.newCachedThreadPool(named("$name-async"))
+    private val game = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "$name-game").apply {
+            isDaemon = true
+            gameThread = this
+        }
+    }
+    private val asyncNumber = AtomicInteger()
+    private val pool = Executors.newCachedThreadPool { runnable ->
+        Thread(runnable, "$name-async-${asyncNumber.incrementAndGet()}").apply { isDaemon = true }
+    }
     private val closed = AtomicBoolean(false)
 
     override val isGlobal: Boolean
-        get() = Thread.currentThread().name == gameThreadName
+        get() = Thread.currentThread() === gameThread
 
     override fun global(block: Runnable) {
         if (isGlobal) block.run() else submit(game, block)
@@ -63,9 +77,5 @@ class FallbackThreading(name: String = "tempo") : Threading, AutoCloseable {
         } catch (_: RejectedExecutionException) {
             // Closed: dropped on purpose, see the class doc.
         }
-    }
-
-    private fun named(name: String) = ThreadFactory { runnable ->
-        Thread(runnable, name).apply { isDaemon = true }
     }
 }
