@@ -13,7 +13,7 @@ allprojects {
     group = "com.midesprojects.tempo"
     // Date-based versioning (YYYY.MM.DD.patch), the same scheme and the same batch as Loom, Facet,
     // Binder and Harbor: everything a product composes must be requestable under one number.
-    version = "2026.09.16.1"
+    version = "2026.11.01.1"
 
     repositories {
         mavenLocal()
