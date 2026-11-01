@@ -143,6 +143,55 @@ class SchedulerTest {
     }
 
     @Test
+    fun `a failing iteration does not end a repeating task`() {
+        val reports = mutableListOf<String>()
+        Scheduler("test") { message, _ -> synchronized(reports) { reports += message } }.use { scheduler ->
+            val runs = AtomicInteger()
+            val done = CountDownLatch(5)
+            scheduler.repeat(interval = 5.milliseconds, times = 5) { iteration ->
+                runs.incrementAndGet()
+                done.countDown()
+                if (iteration % 2 == 0) error("boom $iteration")
+            }
+            await(done)
+            assertEquals(5, runs.get())
+            // Three failures in well under a minute: the first is reported, the rest held back.
+            eventually { synchronized(reports) { reports.size == 1 } }
+            assertTrue(reports.single().contains("keeps running"), "$reports")
+        }
+    }
+
+    @Test
+    fun `a repeat runs at a fixed rate instead of drifting by the time its block takes`() {
+        Scheduler("test").use { scheduler ->
+            val done = CountDownLatch(6)
+            val started = System.nanoTime()
+            scheduler.repeat(interval = 40.milliseconds, times = 6) {
+                Thread.sleep(25)
+                done.countDown()
+            }
+            await(done)
+            val elapsed = (System.nanoTime() - started) / 1_000_000
+            // Fixed rate: 5 periods of 40 ms plus the last block, ~225 ms. Fixed delay would be ~350 ms.
+            assertTrue(elapsed < 320, "took ${elapsed}ms")
+        }
+    }
+
+    @Test
+    fun `pool threads are numbered`() {
+        Scheduler("named").use { scheduler ->
+            val latch = CountDownLatch(1)
+            var thread = ""
+            scheduler.async {
+                thread = Thread.currentThread().name
+                latch.countDown()
+            }
+            await(latch)
+            assertTrue(Regex("Tempo-named-\\d+.*").matches(thread), thread)
+        }
+    }
+
+    @Test
     fun `close cancels the scope`() {
         val scheduler = Scheduler("test")
         val started = CountDownLatch(1)
