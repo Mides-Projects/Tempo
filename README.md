@@ -1,5 +1,9 @@
 # Tempo
 
+> Full documentation (in Spanish): [docs/README.md](docs/README.md) — every public API, the platforms
+> (1.8.8, Paper, Folia, Velocity, Ktor), threading and shutdown rules, the `TempoDebug` switch and the
+> changelog.
+
 One scheduler for every Mides plugin and service: Loom, Facet, Harbor and Jarvis run their coroutines
 on the same one, and the only thing that changes between Bukkit, Folia, Velocity, a Ktor server or a
 plain JVM is how each thread is reached.
@@ -57,3 +61,10 @@ it. Every `Threading` implementation is safe to call from any thread — that is
 Whoever creates a scheduler closes it. Harbor closes the plugin's; a Loom registry only closes a
 scheduler it built itself, never one it was handed. A `Threading` that owns threads of its own
 (`FallbackThreading`) is closed by its creator, not by the scheduler built on it.
+
+## Debug
+
+`TempoDebug` is Tempo's debug switch: `-Dtempo.debug=true` (or `task,repeat,report`), or
+`TempoDebug.enabled = true` at runtime. It logs through the JUL logger `Tempo` and costs one volatile
+read while off. A scheduler's default `report` also goes to that logger, at `SEVERE`. See
+[docs/05-debug.md](docs/05-debug.md).
