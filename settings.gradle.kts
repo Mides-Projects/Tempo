@@ -1,3 +1,27 @@
+// Tuned (libs internas al día) y harmless (changelog para testers) viven en el Reposilite de Mides,
+// no en el plugin portal. Los `?: "user"/"token"` dejan configurar sin credenciales.
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+        listOf("releases", "snapshots").forEach { repo ->
+            maven {
+                name = "MidesProjects${repo.replaceFirstChar { it.uppercase() }}"
+                url = uri("https://artifacts.midesprojects.com/$repo")
+                credentials {
+                    username = providers.gradleProperty("mides.user").orNull ?: "user"
+                    password = providers.gradleProperty("mides.token").orNull ?: "token"
+                }
+            }
+        }
+    }
+}
+
+plugins {
+    id("com.midesprojects.tuned") version "2026.11.01.1"
+    id("com.midesprojects.harmless") version "2026.12.05.1"
+}
+
 rootProject.name = "Tempo"
 
 include(":api")
