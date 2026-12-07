@@ -1,5 +1,12 @@
 # 07 · Changelog
 
+## 2026.12.07.1
+
+- **`platform-minestom`** nuevo: `MinestomThreading` para servidores Minestom 26.x (`global` en el
+  próximo tick, `async` en un hilo virtual). Compila con JDK 25. Ver [03](03-plataformas.md). Nadie lo
+  corrió todavía en un servidor real.
+- El build aplica Tuned, harmless y el resolver de toolchains de foojay.
+
 ## 2026.11.01.1
 
 - **`TempoDebug`** nuevo: switch de debug con categorías, `-Dtempo.debug`, logger JUL `Tempo`.
