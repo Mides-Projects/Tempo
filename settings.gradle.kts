@@ -20,6 +20,8 @@ pluginManagement {
 plugins {
     id("com.midesprojects.tuned") version "2026.11.01.1"
     id("com.midesprojects.harmless") version "2026.12.05.1"
+    // platform:minestom compiles with JDK 25; this lets Gradle download a JDK the machine lacks (ADR-001).
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
 rootProject.name = "Tempo"
@@ -30,3 +32,4 @@ include(":platform:folia")
 include(":platform:velocity")
 include(":platform:ktor")
 include(":platform:fallback")
+include(":platform:minestom")
