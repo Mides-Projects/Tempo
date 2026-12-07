@@ -6,6 +6,7 @@
 | `:platform:bukkit-legacy` (`platform-bukkit-legacy`) | `…tempo.platform.bukkit` | `BukkitThreading` (1.8.8 en adelante) y `detect()` | 8 | Harbor, Loom, Facet |
 | `:platform:folia` (`platform-folia`) | `…tempo.platform.folia` | `FoliaThreading`: global / región / entidad / async | 21 | Loom folia y modern |
 | `:platform:velocity` (`platform-velocity`) | `…tempo.platform.velocity` | `VelocityThreading` | 17 | Harbor, Loom velocity |
+| `:platform:minestom` (`platform-minestom`) | `…tempo.platform.minestom` | `MinestomThreading`: próximo tick / hilo virtual | 25 | Loom minestom (pendiente) |
 | `:platform:ktor` (`platform-ktor`) | `…tempo.platform.ktor` | `KtorThreading`, `Application.tempo()` | 17 | Edge |
 | `:platform:fallback` (`platform-fallback`) | `…tempo.platform.fallback` | `FallbackThreading`: un hilo de juego propio y un pool | 8 | herramientas, tests |
 
