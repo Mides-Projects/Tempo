@@ -14,7 +14,7 @@ plain JVM is how each thread is reached.
 | `platform-bukkit-legacy` | `BukkitThreading`, from 1.8.8 up; `detect()` picks Folia when the server is Folia | Harbor, Loom bukkit-legacy, Facet | 8 |
 | `platform-folia` | `FoliaThreading`: global / region / entity / async. Also Paper 1.20+ | Loom folia and modern | 21 |
 | `platform-velocity` | `VelocityThreading` | Harbor, Loom velocity | 17 |
-| `platform-minestom` | `MinestomThreading`: next server tick / virtual thread. Minestom 26.x | Loom minestom (pending) | 25 |
+| `platform-minestom` | `MinestomThreading`: next server tick / virtual thread. Minestom 26.x | Loom minestom | 25 |
 | `platform-ktor` | `KtorThreading` and `Application.tempo()`, one scheduler per application | Edge and other Ktor services | 17 |
 | `platform-fallback` | `FallbackThreading`: a dedicated game thread and a pool, with no platform at all | tools, test harnesses, undetected platforms | 8 |
 
