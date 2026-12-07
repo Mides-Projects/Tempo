@@ -67,6 +67,20 @@ El proxy no tiene hilo de juego: `isGlobal` siempre es `false` y los tres saltos
 scheduler del proxy a nombre del plugin. Lo que compra un `sync { }` acá es salir del hilo que llama (un
 evento) sin bloquearlo. `plugin` es el objeto que Velocity conoce como plugin (en Harbor, `instance`).
 
+## Minestom — `MinestomThreading`
+
+```kotlin
+class MinestomThreading(ticks: Scheduler = MinecraftServer.getSchedulerManager()) : Threading, AutoCloseable
+```
+
+Minestom no tiene un hilo principal único: un hilo agenda el tick y uno o más hilos de tick procesan
+chunks y entidades. `isGlobal` vale en cualquiera de ellos. `global` corre ahí mismo o, desde otro hilo,
+en el próximo tick; `owned` es `global`; `async` va a un hilo virtual. `close()` apaga ese pool. Con
+varios hilos de tick, `owned(jugador)` no garantiza el hilo dueño del jugador (roadmap M-02).
+
+Compila contra Minestom 2026.12.07a-26.3 (JVM 25). Pasa sus tests sobre la librería de pruebas de
+Minestom; nadie lo corrió todavía en un servidor real.
+
 ## Ktor — `KtorThreading` y `Application.tempo()`
 
 ```kotlin

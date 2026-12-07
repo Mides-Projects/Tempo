@@ -10,5 +10,10 @@ Documentos del repo: [`README.md`](README.md).
 
 ## Roadmap
 
-Este repo todavía no tiene `roadmap/`. La primera feature nueva lo crea, siguiendo el handbook §05,
-antes de escribir código.
+El roadmap de este repo está en `roadmap/`: `README.md` (índice), `01-features.md` (qué) y
+`02-fases.md` (cuándo). Los ADRs están en `03-decisiones.md` y los defectos conocidos y pedidos a
+otros repos en `04-hallazgos.md`.
+
+## Excepciones
+
+- `platform:minestom` compila con **JDK 25** y no con 21: Minestom para 26.x lo exige (ADR-001).
